@@ -1,0 +1,63 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Ler arquivo CSV
+df = pd.read_csv(
+    r"C:\Users\taysl\Downloads\dolar.csv.csv",
+    index_col=0
+)
+
+# Ajustar nomes
+df.columns = ["Cotacao"]
+
+# Transformar índice em coluna Data
+df.reset_index(inplace=True)
+
+# Renomear coluna
+df.rename(columns={"index": "Data"}, inplace=True)
+
+# Converter formatos
+df["Data"] = pd.to_datetime(df["Data"], format="%d.%m.%Y")
+df["Cotacao"] = pd.to_numeric(df["Cotacao"])
+
+# -------------------
+# GRÁFICO 1
+# -------------------
+plt.figure(figsize=(8,4))
+plt.plot(df["Data"], df["Cotacao"])
+
+plt.title("Cotação USD/BRL")
+plt.xlabel("Data")
+plt.ylabel("Valor")
+
+plt.show()
+
+# -------------------
+# GRÁFICO 2
+# -------------------
+media = df["Cotacao"].rolling(30).mean()
+
+plt.figure(figsize=(8,4))
+plt.plot(df["Data"], media)
+
+plt.title("Média Móvel 30 Dias")
+plt.xlabel("Data")
+plt.ylabel("Média")
+
+plt.show()
+
+# -------------------
+# GRÁFICO 3
+# -------------------
+df["Ano"] = df["Data"].dt.year
+
+media_ano = df.groupby("Ano")["Cotacao"].mean()
+
+plt.figure(figsize=(8,4))
+plt.bar(media_ano.index.astype(str), media_ano.values)
+
+plt.title("Média Anual USD/BRL")
+plt.xlabel("Ano")
+plt.ylabel("Média")
+
+plt.show()
